@@ -86,7 +86,12 @@ function analyse() {
 }
 
 async function refresh() {
-  if (!state.workerUrl) { $('status').textContent = 'Önce "Veri adresi" ile Worker adresini gir.'; return; }
+  if (!state.workerUrl) {
+    $('status').textContent = 'Önce "Veri adresi" ile Worker adresini gir.';
+    $('chartMessage').textContent = 'Grafik verisi için üstteki “Veri adresi” düğmesinden Worker adresini ekleyin.';
+    $('chartMessage').hidden = false;
+    return;
+  }
   const id = ++request;
   const { symbol, period } = state;
   try {
@@ -100,6 +105,7 @@ async function refresh() {
     shown = { symbol, period };
     $('chart').classList.remove('stale');
     document.querySelector('aside').classList.remove('stale');
+    $('chartMessage').hidden = true;
     $('status').textContent = '';
     $('updated').textContent = `${symbol} · son güncelleme ${time(data.fetchedAt)} · son mum ${time(candles.at(-1).timestamp)}`;
     analyse();
@@ -107,6 +113,8 @@ async function refresh() {
     if (id !== request) return;
     $('chart').classList.add('stale');
     document.querySelector('aside').classList.add('stale');
+    $('chartMessage').textContent = `${symbol} için grafik verisi alınamadı. Veri adresini ve sembolü kontrol edin.`;
+    $('chartMessage').hidden = Boolean(shown);
     $('status').textContent = `${symbol}: ${e.message}.${shown ? ` Ekrandaki grafik güncel değil (${shown.symbol} ${LABELS[shown.period]}).` : ''}`;
   }
 }

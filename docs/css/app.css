@@ -1,6 +1,6 @@
 :root { color-scheme: dark; --bg: #101418; --panel: #171d23; --panel-raised: #1d252d; --border: #2a333d; --text: #dbe2ea; --muted: #8b97a5; --accent: #4c8dff; }
 * { box-sizing: border-box; }
-body { margin: 0; height: 100vh; min-width: 900px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 13px system-ui, sans-serif; }
+body { margin: 0; height: 100vh; min-height: 640px; min-width: 900px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 13px system-ui, sans-serif; }
 header { min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--border); background: var(--panel); }
 .spacer { flex: 1; }
 button, input, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 5px; padding: 5px 9px; }
@@ -11,8 +11,11 @@ button.on, button.primary { background: #25507f; border-color: #3a74b5; }
 main { flex: 1; min-height: 0; display: flex; }
 #tools { display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; border-right: 1px solid var(--border); width: 104px; overflow-y: auto; }
 #tools button { padding: 7px 5px; font-size: 12px; }
-.center { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-#chart { flex: 1; min-height: 0; }
+.center { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.chart-stage { position: relative; flex: 1; min-height: 480px; }
+#chart { width: 100%; height: 100%; min-height: 480px; }
+#chartMessage { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--muted); background: rgb(16 20 24 / 78%); text-align: center; pointer-events: none; }
+#chartMessage:empty, #chartMessage[hidden] { display: none; }
 #chart.stale, aside.stale { opacity: .4; }
 #ranges { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--border); }
 aside { width: 310px; min-width: 270px; display: flex; flex-direction: column; overflow: hidden; border-left: 1px solid var(--border); background: #13191e; }
