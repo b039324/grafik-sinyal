@@ -96,7 +96,10 @@ export function createChart(el, { onDrawingsChange = () => {} } = {}) {
       const visible = { volume: true, ema: false, sma: false, ...s.visible };
       if (visible.ema && s.ema.length) chart.createIndicator({ name: 'my_EMA', paneId: 'candle_pane', calcParams: s.ema }, true);
       if (visible.sma && s.sma.length) chart.createIndicator({ name: 'my_SMA', paneId: 'candle_pane', calcParams: s.sma }, true);
-      if (visible.volume) chart.createIndicator({ name: 'my_VOL', paneId: 'candle_pane', calcParams: [s.volumePeriod] }, true);
+      if (visible.volume) {
+        chart.createIndicator({ name: 'my_VOL', paneId: 'volume_pane', calcParams: [s.volumePeriod] });
+        chart.setPaneOptions({ id: 'volume_pane', height: 90, minHeight: 70 });
+      }
     },
     setSignals(signals, onClick) {
       chart.removeOverlay({ groupId: 'signal' });
