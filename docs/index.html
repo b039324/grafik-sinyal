@@ -24,13 +24,20 @@
       <div id="ranges"></div>
     </section>
     <aside>
-      <h3>Sonuçlar</h3>
-      <table id="results"></table>
-      <h3>Sinyaller</h3>
-      <ul id="signals"></ul>
+      <section class="watchlist">
+        <div class="section-heading"><h3>İzleme listem</h3><span><span id="watchCount"></span> <button id="addCurrent" type="button" title="Açık hisseyi listeye ekle">+ açık hisse</button></span></div>
+        <form id="watchForm"><input id="watchSymbol" maxlength="6" aria-label="İzleme listesine sembol ekle" placeholder="Sembol"><button aria-label="İzleme listesine ekle">+</button></form>
+        <ul id="watchlist"></ul>
+      </section>
+      <section class="analysis">
+        <h3>Gösterge sonuçları</h3>
+        <table id="results"></table>
+        <h3>Sinyaller</h3>
+        <ul id="signals"></ul>
+      </section>
     </aside>
   </main>
-  <footer><span id="updated">—</span> · Veri gecikmeli olabilir (yaklaşık 15 dk, doğrulanmadı) · Yatırım tavsiyesi değildir.</footer>
+  <footer><span id="updated">—</span> · Veri gecikmesi kaynak tarafından doğrulanmadı · Yatırım tavsiyesi değildir.</footer>
 
   <div id="toast" role="alert"></div>
 
@@ -52,6 +59,12 @@
       <label>RSI alt eşik <input name="low" type="number"></label>
       <label>RSI üst eşik <input name="high" type="number"></label>
       <label>Hacim ortalaması <input name="volumePeriod"></label>
+      <fieldset class="chart-toggles">
+        <legend>Grafikte göster</legend>
+        <label><input name="showVolume" type="checkbox"> Hacim</label>
+        <label><input name="showEma" type="checkbox"> EMA çizgileri</label>
+        <label><input name="showSma" type="checkbox"> SMA çizgileri</label>
+      </fieldset>
       <p class="error" id="settingsError"></p>
       <button class="primary">Kaydet</button>
     </form>

@@ -14,6 +14,10 @@ TradingView'da zaman dilimi değiştirmek dahil birçok şey ücret istiyor. Kul
 - Cihaz: yalnız bilgisayar (telefon düzeni yok).
 - Piyasa: yalnız BIST.
 - Hacim önemli.
+- Hacim ana fiyat grafiğinin içinde görünür ve kapatılıp açılabilir; EMA/SMA çizgileri de isteğe bağlıdır.
+- RSI ve MACD alt grafik olarak gösterilmez; sonuç panelinde ve kurallarda kullanılabilir.
+- Sağ tarafta kişisel hisse izleme listesi bulunur.
+- Site erişimi Cloudflare Access ile kısıtlanır; GitHub Pages kullanılmaz.
 - Grafikte 6 ay, 1 yıl ve mümkünse 5 yıllık görünüm.
 
 ## Hedef olmayanlar (öneri)
@@ -56,6 +60,10 @@ Varsayılanlar: EMA 21/50/100/200, SMA 50/200, MACD 12/26/9, RSI 14. Hepsi deği
 KLineChart 10.1.1 notu:
 - Basit ortalama için kütüphanenin `MA` göstergesi kullanılır; kütüphanedeki `SMA` farklı bir (yumuşatılmış) formüldür.
 - MACD histogramı TradingView alışkanlığına göre MACD − sinyal olmalı; kütüphanenin ölçeği kontrol edilip gerekirse özel gösterge yazılır.
+
+### Sağdaki panel
+
+İzleme listesi, gösterge sonuçları ve sinyal geçmişini aynı sağ panelde gösterir. İzleme listesine açık sembol tek hareketle eklenebilir ve seçilen hisse grafikte açılır. Liste yalnız tarayıcıda saklanır.
 
 ### Sağdaki sonuçlar (öneri)
 - EMA/SMA: kapanış ortalamanın üstünde AL, altında SAT (her periyot ayrı).

@@ -1,5 +1,5 @@
 // KLineChart sarmalayıcısı. Gösterge hesapları core/ içindeki fonksiyonlardan gelir.
-import { sma, ema, rsi, macd } from '../core/indicators.js';
+import { sma, ema } from '../core/indicators.js';
 import { canAppend } from '../data/candles.js';
 
 const K = window.klinecharts;
@@ -34,22 +34,6 @@ K.registerIndicator({
     return data.map((c, i) => ({ volume: c.volume, up: c.close >= c.open, avg: avg[i] ?? undefined }));
   },
 });
-K.registerIndicator({
-  name: 'my_MACD', shortName: 'MACD', precision: 2,
-  figures: [
-    { key: 'hist', title: 'Fark: ', type: 'bar', baseValue: 0, styles: ({ data }) => ({ color: (data.current?.hist ?? 0) >= 0 ? `${UP}99` : `${DOWN}99` }) },
-    line('macd', 'MACD', '#4c8dff'), line('signal', 'Sinyal', '#f5a623'),
-  ],
-  calc: (data, ind) => {
-    const m = macd(closes(data), ...ind.calcParams);
-    return data.map((_, i) => ({ macd: m.macd[i] ?? undefined, signal: m.signal[i] ?? undefined, hist: m.hist[i] ?? undefined }));
-  },
-});
-K.registerIndicator({
-  name: 'my_RSI', shortName: 'RSI', precision: 1, figures: [line('rsi', 'RSI', '#a779e9')],
-  calc: (data, ind) => rsi(closes(data), ind.calcParams[0]).map((v) => ({ rsi: v ?? undefined })),
-});
-
 K.registerOverlay({
   name: 'signalTag', totalStep: 2, lock: true,
   needDefaultPointFigure: false, needDefaultXAxisFigure: false, needDefaultYAxisFigure: false,
@@ -58,8 +42,8 @@ K.registerOverlay({
     const buy = overlay.extendData.side === 'AL';
     return [{
       type: 'text',
-      attrs: { x, y: buy ? y + 10 : y - 10, text: overlay.extendData.side, align: 'center', baseline: buy ? 'top' : 'bottom' },
-      styles: { color: '#fff', backgroundColor: buy ? UP : DOWN, size: 11, paddingLeft: 4, paddingRight: 4, paddingTop: 3, paddingBottom: 3, borderRadius: 3 },
+      attrs: { x, y: buy ? y + 10 : y - 10, text: buy ? '▲ AL' : '▼ SAT', align: 'center', baseline: buy ? 'top' : 'bottom' },
+      styles: { color: '#fff', backgroundColor: buy ? UP : DOWN, size: 11, paddingLeft: 5, paddingRight: 5, paddingTop: 3, paddingBottom: 3, borderRadius: 3 },
     }];
   },
 });
@@ -109,12 +93,10 @@ export function createChart(el, { onDrawingsChange = () => {} } = {}) {
     },
     setIndicators(s) {
       chart.removeIndicator();
-      chart.createIndicator({ name: 'my_EMA', paneId: 'candle_pane', calcParams: s.ema }, true);
-      chart.createIndicator({ name: 'my_SMA', paneId: 'candle_pane', calcParams: s.sma }, true);
-      chart.createIndicator({ name: 'my_VOL', paneId: 'vol', calcParams: [s.volumePeriod] });
-      chart.createIndicator({ name: 'my_MACD', paneId: 'macd', calcParams: s.macd });
-      chart.createIndicator({ name: 'my_RSI', paneId: 'rsi', calcParams: [s.rsi.period] });
-      for (const id of ['vol', 'macd', 'rsi']) chart.setPaneOptions({ id, height: 90 });
+      const visible = { volume: true, ema: false, sma: false, ...s.visible };
+      if (visible.ema && s.ema.length) chart.createIndicator({ name: 'my_EMA', paneId: 'candle_pane', calcParams: s.ema }, true);
+      if (visible.sma && s.sma.length) chart.createIndicator({ name: 'my_SMA', paneId: 'candle_pane', calcParams: s.sma }, true);
+      if (visible.volume) chart.createIndicator({ name: 'my_VOL', paneId: 'candle_pane', calcParams: [s.volumePeriod] }, true);
     },
     setSignals(signals, onClick) {
       chart.removeOverlay({ groupId: 'signal' });

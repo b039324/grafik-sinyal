@@ -1,4 +1,4 @@
-import { DEFAULTS, load, save, isRules, isSettings, isSignalLog, isDrawings } from './core/storage.js';
+import { DEFAULTS, load, save, isRules, isSettings, isSignalLog, isDrawings, isWatchlist, isChartVisibility } from './core/storage.js';
 import { results } from './core/results.js';
 import { evaluate } from './core/rules.js';
 import { mergeSignals, ruleKey, newAlerts } from './core/signal-log.js';
@@ -14,12 +14,12 @@ const TOOLS = { segment: 'Çizgi', straightLine: 'Uzun çizgi', rayLine: 'Işın
 const keep = (key, value) => {
   if (!save(localStorage, key, value)) $('storageWarning').textContent = 'Tarayıcıya kaydedilemiyor: ayarlar ve sinyaller korunmayabilir.';
 };
-const state = Object.fromEntries(Object.entries(DEFAULTS).map(([k, v]) => [k, load(localStorage, k, v, { rules: isRules, settings: isSettings }[k])]));
+const state = Object.fromEntries(Object.entries(DEFAULTS).map(([k, v]) => [k, load(localStorage, k, v, { rules: isRules, settings: isSettings, watchlist: isWatchlist, chartVisibility: isChartVisibility }[k])]));
 if (!LABELS[state.period]) state.period = DEFAULTS.period;
 
 let candles = [], shown = null, request = 0, previous = { key: '', log: null };
 const chart = createChart($('chart'), { onDrawingsChange: (list) => keep(`drawings:${shown?.symbol ?? state.symbol}`, list) });
-chart.setIndicators(state.settings);
+chart.setIndicators({ ...state.settings, visible: state.chartVisibility });
 
 const button = (text, onclick) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick });
 const time = (ts) => new Date(ts).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
@@ -36,6 +36,32 @@ function alertUser(signals) {
   const s = signals.at(-1);
   $('toast').textContent = `${state.symbol} ${LABELS[state.period]}: ${s.side} sinyali (${time(s.timestamp)})`;
   setTimeout(() => { $('toast').textContent = ''; }, 15000);
+}
+
+function renderWatchlist() {
+  $('watchCount').textContent = state.watchlist.length;
+  const containsCurrent = state.watchlist.includes(state.symbol);
+  $('addCurrent').disabled = containsCurrent;
+  $('addCurrent').textContent = containsCurrent ? 'Listede' : '+ açık hisse';
+  const items = state.watchlist.map((symbol) => {
+    const item = document.createElement('li');
+    item.className = `watch-item${symbol === state.symbol ? ' selected' : ''}`;
+    const open = button(symbol, () => select({ symbol }));
+    open.className = 'watch-symbol';
+    const remove = button('×', () => updateWatchlist(state.watchlist.filter((s) => s !== symbol)));
+    remove.className = 'watch-remove';
+    remove.setAttribute('aria-label', `${symbol} izleme listesinden çıkar`);
+    item.append(open, remove);
+    return item;
+  });
+  if (!items.length) items.push(Object.assign(document.createElement('li'), { className: 'empty-watchlist', textContent: 'Takip için hisse ekleyin.' }));
+  $('watchlist').replaceChildren(...items);
+}
+
+function updateWatchlist(watchlist) {
+  state.watchlist = watchlist;
+  keep('watchlist', watchlist);
+  renderWatchlist();
 }
 
 function analyse() {
@@ -89,6 +115,7 @@ function select(patch) {
   Object.assign(state, patch);
   for (const k of Object.keys(patch)) keep(k, state[k]);
   mark();
+  renderWatchlist();
   refresh();
 }
 
@@ -112,6 +139,16 @@ $('symbolForm').onsubmit = (e) => {
   const symbol = $('symbol').value.trim().toUpperCase();
   if (symbol) select({ symbol });
 };
+$('watchForm').onsubmit = (e) => {
+  e.preventDefault();
+  const symbol = $('watchSymbol').value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{2,6}$/.test(symbol)) return;
+  $('watchSymbol').value = '';
+  if (!state.watchlist.includes(symbol)) updateWatchlist([...state.watchlist, symbol]);
+};
+$('addCurrent').onclick = () => {
+  if (!state.watchlist.includes(state.symbol)) updateWatchlist([...state.watchlist, state.symbol]);
+};
 $('openSource').onclick = () => { $('workerUrl').value = state.workerUrl; $('source').showModal(); };
 $('sourceForm').onsubmit = (e) => {
   e.preventDefault();
@@ -133,6 +170,9 @@ $('openSettings').onclick = () => {
   form.elements.low.value = s.rsi.low;
   form.elements.high.value = s.rsi.high;
   form.elements.volumePeriod.value = s.volumePeriod;
+  form.elements.showVolume.checked = state.chartVisibility.volume;
+  form.elements.showEma.checked = state.chartVisibility.ema;
+  form.elements.showSma.checked = state.chartVisibility.sma;
   $('settingsError').textContent = '';
   $('settings').showModal();
 };
@@ -146,12 +186,14 @@ form.onsubmit = (e) => {
     return;
   }
   const settings = { ema: [...new Set(ema)], sma: [...new Set(sma)], macd, rsi: { period: rsiPeriod[0], low, high }, volumePeriod: volume[0] };
+  const chartVisibility = { volume: form.elements.showVolume.checked, ema: form.elements.showEma.checked, sma: form.elements.showSma.checked };
   $('settings').close();
-  chart.setIndicators(settings);
-  select({ settings });
+  chart.setIndicators({ ...settings, visible: chartVisibility });
+  select({ settings, chartVisibility });
 };
 
 window.addEventListener('resize', () => chart.resize());
 mark();
+renderWatchlist();
 refresh();
 setInterval(refresh, 60000);

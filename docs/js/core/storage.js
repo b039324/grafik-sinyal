@@ -4,7 +4,9 @@ export const DEFAULTS = {
   symbol: 'AKBNK',
   period: '1d',
   settings: { ema: [21, 50, 100, 200], sma: [50, 200], macd: [12, 26, 9], rsi: { period: 14, low: 30, high: 70 }, volumePeriod: 20 },
+  chartVisibility: { volume: true, ema: false, sma: false },
   rules: { buy: [], sell: [] },
+  watchlist: [],
   workerUrl: '',
 };
 
@@ -23,6 +25,9 @@ const condition = (c) => isObject(c) && Object.hasOwn(OPS, c.op) && operand(c.le
 export const isRules = (v) => isObject(v) && [v.buy, v.sell].every((l) => Array.isArray(l) && l.every(condition));
 export const isSettings = (v) => sameShape(v, DEFAULTS.settings) && positive(v.ema) && positive(v.sma)
   && v.macd.length === 3 && positive(v.macd) && positive([v.rsi.period, v.volumePeriod]);
+export const isChartVisibility = (v) => sameShape(v, DEFAULTS.chartVisibility)
+  && Object.values(v).every((visible) => typeof visible === 'boolean');
+export const isWatchlist = (v) => Array.isArray(v) && v.every((s) => typeof s === 'string' && /^[A-Z0-9]{2,6}$/.test(s)) && new Set(v).size === v.length;
 export const isSignalLog = (v) => isObject(v) && Number.isFinite(v.evaluatedTo) && Array.isArray(v.signals)
   && v.signals.every((s) => isObject(s) && Number.isFinite(s.timestamp) && ['AL', 'SAT'].includes(s.side) && Array.isArray(s.reasons));
 export const isDrawings = (v) => Array.isArray(v) && v.every((d) => isObject(d) && typeof d.name === 'string'

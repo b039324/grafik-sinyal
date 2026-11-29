@@ -79,7 +79,13 @@ export default {
         { headers: { 'user-agent': 'Mozilla/5.0' }, cf: { cacheTtl: ttl, cacheEverything: true } });
       if (res.status === 404) return reply({ error: 'Sembol bulunamadı' }, 404);
       if (!res.ok) return reply({ error: 'Veri alınamadı' }, 502);
-      let candles = parseYahoo(await res.json());
+      const payload = await res.json();
+      const sourceError = payload?.chart?.error;
+      if (sourceError) {
+        const missing = sourceError.code === 'Not Found' || /no data found|symbol may be delisted/i.test(sourceError.description || '');
+        return reply({ error: missing ? 'Sembol bulunamadı' : 'Veri alınamadı' }, missing ? 404 : 502);
+      }
+      let candles = parseYahoo(payload);
       candles = period === '4h' ? to4h(align(candles, '1h')) : align(candles, period);
       return reply({ symbol, candles, fetchedAt: Date.now() }, 200, { 'cache-control': `max-age=${ttl}` });
     } catch {
