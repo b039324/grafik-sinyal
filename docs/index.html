@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Grafik ve Sinyal</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header>
+    <form id="symbolForm"><input id="symbol" maxlength="6" aria-label="Sembol" autocomplete="off"><button>Aç</button></form>
+    <nav id="periods"></nav>
+    <span class="spacer"></span>
+    <button id="openSettings">Göstergeler</button>
+    <button id="openRules">Kuralım</button>
+    <button id="openSource">Veri adresi</button>
+  </header>
+  <div id="status" class="status" role="status"></div>
+  <div id="storageWarning" class="status" role="alert"></div>
+  <main>
+    <nav id="tools"></nav>
+    <section class="center">
+      <div id="chart"></div>
+      <div id="ranges"></div>
+    </section>
+    <aside>
+      <h3>Sonuçlar</h3>
+      <table id="results"></table>
+      <h3>Sinyaller</h3>
+      <ul id="signals"></ul>
+    </aside>
+  </main>
+  <footer><span id="updated">—</span> · Veri gecikmeli olabilir (yaklaşık 15 dk, doğrulanmadı) · Yatırım tavsiyesi değildir.</footer>
+
+  <div id="toast" role="alert"></div>
+
+  <dialog id="detail"><div id="detailBody"></div><form method="dialog"><button>Kapat</button></form></dialog>
+  <dialog id="rules"><div id="ruleBody"></div><form method="dialog"><button>Kapat</button></form></dialog>
+  <dialog id="source">
+    <form id="sourceForm">
+      <label>Worker adresi <input id="workerUrl" type="url" placeholder="https://ad.hesap.workers.dev" required></label>
+      <button class="primary">Kaydet</button>
+    </form>
+    <form method="dialog"><button>Kapat</button></form>
+  </dialog>
+  <dialog id="settings">
+    <form id="settingsForm">
+      <label>EMA <input name="ema"></label>
+      <label>SMA <input name="sma"></label>
+      <label>MACD (hızlı, yavaş, sinyal) <input name="macd"></label>
+      <label>RSI periyodu <input name="rsiPeriod"></label>
+      <label>RSI alt eşik <input name="low" type="number"></label>
+      <label>RSI üst eşik <input name="high" type="number"></label>
+      <label>Hacim ortalaması <input name="volumePeriod"></label>
+      <p class="error" id="settingsError"></p>
+      <button class="primary">Kaydet</button>
+    </form>
+    <form method="dialog"><button>Kapat</button></form>
+  </dialog>
+
+  <script src="vendor/klinecharts.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

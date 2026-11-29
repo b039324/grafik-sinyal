@@ -1,0 +1,34 @@
+:root { color-scheme: dark; --bg: #101418; --panel: #171d23; --border: #2a333d; --text: #dbe2ea; --muted: #8b97a5; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 13px system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid var(--border); }
+.spacer { flex: 1; }
+button, input, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+button { cursor: pointer; }
+button.on, button.primary { background: #25507f; border-color: #3a74b5; }
+#symbol { width: 80px; text-transform: uppercase; }
+main { flex: 1; min-height: 0; display: flex; }
+#tools { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-right: 1px solid var(--border); width: 92px; }
+.center { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#chart { flex: 1; min-height: 480px; }
+#chart.stale, aside.stale { opacity: .4; }
+#ranges { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--border); }
+aside { width: 250px; overflow: auto; padding: 8px; border-left: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 2px 4px; }
+td.n { text-align: right; color: var(--muted); }
+.buy { color: #2fc99a; text-align: right; }
+.sell { color: #ff7772; text-align: right; }
+ul { list-style: none; padding: 0; }
+li button { width: 100%; text-align: left; margin-bottom: 4px; }
+.status { color: #ff9f6b; padding: 0 8px; }
+.status:empty { display: none; }
+footer { padding: 4px 8px; color: var(--muted); border-top: 1px solid var(--border); }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; max-width: 760px; }
+dialog label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.cond { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.num { width: 90px; }
+[hidden] { display: none !important; }
+.error { color: #ff7772; }
+#toast { position: fixed; right: 16px; bottom: 40px; background: #25507f; padding: 10px 14px; border-radius: 8px; }
+#toast:empty { display: none; }
